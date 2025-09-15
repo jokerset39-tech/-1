@@ -1,0 +1,259 @@
+-- Delta Executor 科技风 UI + 卡密 + 灰化按钮
+local CoreGui = game:GetService("CoreGui")
+local UserInputService = game:GetService("UserInputService")
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "TechGamesUIDelta"
+ScreenGui.Parent = CoreGui
+
+local MainFrame = Instance.new("Frame")
+MainFrame.Size = UDim2.new(0,600,0,400)
+MainFrame.Position = UDim2.new(0.5,-300,0.5,-200)
+MainFrame.AnchorPoint = Vector2.new(0.5,0.5)
+MainFrame.BackgroundColor3 = Color3.fromRGB(20,20,35)
+MainFrame.BackgroundTransparency = 0.4
+local UICorner = Instance.new("UICorner")
+UICorner.CornerRadius = UDim.new(0,16)
+UICorner.Parent = MainFrame
+MainFrame.Parent = ScreenGui
+
+-- UIScale
+local UIScale = Instance.new("UIScale")
+UIScale.Parent = MainFrame
+UIScale.Scale = 1
+
+-- 呼吸边框
+local UIStroke = Instance.new("UIStroke")
+UIStroke.Parent = MainFrame
+UIStroke.Thickness = 2
+UIStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+spawn(function()
+    while task.wait(0.05) do
+        local pulse = (math.sin(tick()*2)+1)/2
+        UIStroke.Color = Color3.fromHSV(0.55,1,0.6+0.4*pulse)
+    end
+end)
+
+-- 顶部标题栏
+local TopBar = Instance.new("Frame")
+TopBar.Size = UDim2.new(1,0,0,40)
+TopBar.BackgroundColor3 = Color3.fromRGB(30,30,50)
+TopBar.BackgroundTransparency = 0.4
+TopBar.Parent = MainFrame
+
+local TopLabel = Instance.new("TextLabel")
+TopLabel.Size = UDim2.new(1,0,1,0)
+TopLabel.AnchorPoint = Vector2.new(0.5,0)
+TopLabel.Position = UDim2.new(0.5,0,0,0)
+TopLabel.BackgroundTransparency = 1
+TopLabel.Text = "西班牙脚本"
+TopLabel.TextColor3 = Color3.fromRGB(0,200,255)
+TopLabel.Font = Enum.Font.SourceSansBold
+TopLabel.TextSize = 22
+TopLabel.TextXAlignment = Enum.TextXAlignment.Center
+TopLabel.Parent = TopBar
+
+-- 关闭按钮
+local closeBtn = Instance.new("TextButton")
+closeBtn.Size = UDim2.new(0,30,0,30)
+closeBtn.Position = UDim2.new(1,-35,0,5)
+closeBtn.Text = "X"
+closeBtn.Font = Enum.Font.SourceSansBold
+closeBtn.TextSize = 22
+closeBtn.BackgroundColor3 = Color3.fromRGB(255,0,0)
+closeBtn.TextColor3 = Color3.fromRGB(255,255,255)
+closeBtn.Parent = TopBar
+local closeCorner = Instance.new("UICorner")
+closeCorner.CornerRadius = UDim.new(0,5)
+closeCorner.Parent = closeBtn
+closeBtn.MouseButton1Click:Connect(function()
+    ScreenGui:Destroy()
+end)
+
+-- 缩放按钮
+local function createZoomButton(text,posX,change)
+    local btn = Instance.new("TextButton")
+    btn.Parent = TopBar
+    btn.Size = UDim2.new(0,40,0,30)
+    btn.Position = UDim2.new(1,posX,0,5)
+    btn.Text = text
+    btn.Font = Enum.Font.SourceSansBold
+    btn.TextSize = 22
+    btn.BackgroundColor3 = Color3.fromRGB(0,170,255)
+    btn.TextColor3 = Color3.fromRGB(20,20,20)
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0,5)
+    corner.Parent = btn
+    btn.MouseButton1Click:Connect(function()
+        UIScale.Scale = math.clamp(UIScale.Scale+change,0.5,2)
+    end)
+end
+createZoomButton("+",-120,0.1)
+createZoomButton("-", -170,-0.1)
+
+-- 拖拽
+local dragging, dragInput, dragStart, startPos
+local function update(input)
+    local delta = input.Position - dragStart
+    MainFrame.Position = UDim2.new(startPos.X.Scale,startPos.X.Offset+delta.X,startPos.Y.Scale,startPos.Y.Offset+delta.Y)
+end
+TopBar.InputBegan:Connect(function(input)
+    if input.UserInputType==Enum.UserInputType.MouseButton1 or input.UserInputType==Enum.UserInputType.Touch then
+        dragging=true
+        dragStart=input.Position
+        startPos=MainFrame.Position
+        input.Changed:Connect(function()
+            if input.UserInputState==Enum.UserInputState.End then dragging=false end
+        end)
+    end
+end)
+TopBar.InputChanged:Connect(function(input)
+    if input.UserInputType==Enum.UserInputType.MouseMovement or input.UserInputType==Enum.UserInputType.Touch then
+        dragInput=input
+    end
+end)
+UserInputService.InputChanged:Connect(function(input)
+    if input==dragInput and dragging then update(input) end
+end)
+
+-- 左侧滚动栏
+local SidebarScroll = Instance.new("ScrollingFrame")
+SidebarScroll.Parent = MainFrame
+SidebarScroll.Size = UDim2.new(0,180,1,0)
+SidebarScroll.Position = UDim2.new(0,0,0,0)
+SidebarScroll.BackgroundColor3 = Color3.fromRGB(30,30,50)
+SidebarScroll.BackgroundTransparency = 0.2
+SidebarScroll.BorderSizePixel = 0
+SidebarScroll.CanvasSize = UDim2.new(0,0,0,0)
+SidebarScroll.ScrollBarThickness = 6
+SidebarScroll.ScrollBarImageColor3 = Color3.fromRGB(0,200,255)
+
+local layout = Instance.new("UIListLayout")
+layout.Parent = SidebarScroll
+layout.SortOrder = Enum.SortOrder.LayoutOrder
+layout.Padding = UDim.new(0,10)
+layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+    SidebarScroll.CanvasSize = UDim2.new(0,0,0,layout.AbsoluteContentSize.Y+10)
+end)
+
+-- 右侧内容区
+local ContentFrame = Instance.new("Frame")
+ContentFrame.Parent = MainFrame
+ContentFrame.Position = UDim2.new(0,180,0,0)
+ContentFrame.Size = UDim2.new(1,-180,1,0)
+ContentFrame.BackgroundColor3 = Color3.fromRGB(15,15,20)
+ContentFrame.BackgroundTransparency = 0.3
+
+-- 存储所有按钮
+local AllSidebarButtons = {}
+
+-- 左侧按钮创建函数
+local function CreateSidebarButton(text,url)
+    local btn = Instance.new("TextButton")
+    btn.Parent = SidebarScroll
+    btn.Size = UDim2.new(1,-20,0,40)
+    btn.BackgroundColor3 = Color3.fromRGB(50,50,70)
+    btn.BackgroundTransparency = 0.1
+    btn.BorderSizePixel = 0
+    btn.Text = text
+    btn.Font = Enum.Font.SourceSansBold
+    btn.TextSize = 18
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0,6)
+    corner.Parent = btn
+
+    -- 初始禁用状态
+    btn.Active = false
+    btn.AutoButtonColor = false
+    btn.TextColor3 = Color3.fromRGB(120,120,120)
+
+    btn.MouseButton1Click:Connect(function()
+        if btn.Active and url then
+            loadstring(game:HttpGet(url,true))()
+        end
+    end)
+
+    table.insert(AllSidebarButtons, btn)
+end
+
+-- 添加游戏按钮
+CreateSidebarButton("墨水游戏","https://raw.githubusercontent.com/wefwef127382/inkgames.github.io/refs/heads/main/ringta.lua")
+CreateSidebarButton("死铁轨","https://raw.githubusercontent.com/ringtaa/BONDTESTINGSAVE.github.io/refs/heads/main/ern.lua")
+CreateSidebarButton("99夜","https://raw.githubusercontent.com/wefwef127382/99daysloader.github.io/refs/heads/main/ringta.lua")
+CreateSidebarButton("草人","https://pastebin.com/raw/hkyuHQ7Y")
+CreateSidebarButton("飞行","https://rawscripts.net/raw/Universal-Script-Gui-Fly-v3-37111")
+CreateSidebarButton("甩飞","https://protected-roblox-scripts.onrender.com/8ee83eef4134441cf3fd88e380e03b13")
+CreateSidebarButton("偷走脑红","https://api.luarmor.net/files/v3/loaders/4dfd8f97b48ec9c81706cb36a3f382d8.lua")
+CreateSidebarButton("等待更新",nil)
+
+-- 卡密弹窗，UI 打开时立即显示
+local function ShowInitialCardKey()
+    local questionFrame = Instance.new("Frame")
+    questionFrame.Name="CardKeyFrame"
+    questionFrame.Size = UDim2.new(0,300,0,150)
+    questionFrame.Position = UDim2.new(0.5,-150,0.5,-75)
+    questionFrame.AnchorPoint = Vector2.new(0.5,0.5)
+    questionFrame.BackgroundColor3 = Color3.fromRGB(30,30,50)
+    questionFrame.BackgroundTransparency = 0.2
+    questionFrame.ZIndex = 999
+    questionFrame.Parent = ScreenGui
+    local qCorner = Instance.new("UICorner")
+    qCorner.CornerRadius=UDim.new(0,12)
+    qCorner.Parent = questionFrame
+
+    local label = Instance.new("TextLabel")
+    label.Parent=questionFrame
+    label.Size=UDim2.new(1,-20,0,50)
+    label.Position=UDim2.new(0,10,0,10)
+    label.BackgroundTransparency=1
+    label.Text="主播有没有脚本群？"
+    label.TextColor3=Color3.fromRGB(0,200,255)
+    label.Font=Enum.Font.SourceSansBold
+    label.TextSize=22
+    label.ZIndex=1000
+
+    local btnYes = Instance.new("TextButton")
+    btnYes.Parent=questionFrame
+    btnYes.Size=UDim2.new(0,120,0,40)
+    btnYes.Position=UDim2.new(0,20,1,-50)
+    btnYes.BackgroundColor3=Color3.fromRGB(200,50,50)
+    btnYes.Text="有"
+    btnYes.TextColor3=Color3.fromRGB(255,255,255)
+    btnYes.Font=Enum.Font.SourceSansBold
+    btnYes.TextSize=20
+    btnYes.ZIndex=1000
+    local cornerYes=Instance.new("UICorner")
+    cornerYes.CornerRadius=UDim.new(0,8)
+    cornerYes.Parent=btnYes
+
+    local btnNo = Instance.new("TextButton")
+    btnNo.Parent=questionFrame
+    btnNo.Size=UDim2.new(0,120,0,40)
+    btnNo.Position=UDim2.new(1,-140,1,-50)
+    btnNo.BackgroundColor3=Color3.fromRGB(0,170,255)
+    btnNo.Text="没有"
+    btnNo.TextColor3=Color3.fromRGB(20,20,20)
+    btnNo.Font=Enum.Font.SourceSansBold
+    btnNo.TextSize=20
+    btnNo.ZIndex=1000
+    local cornerNo=Instance.new("UICorner")
+    cornerNo.CornerRadius=UDim.new(0,8)
+    cornerNo.Parent=btnNo
+
+    btnYes.MouseButton1Click:Connect(function()
+        label.Text="这都回答不上来吗，废物 😹"
+    end)
+
+    btnNo.MouseButton1Click:Connect(function()
+        -- 启用左侧按钮
+        for _, btn in pairs(AllSidebarButtons) do
+            btn.Active = true
+            btn.AutoButtonColor = true
+            btn.TextColor3 = Color3.fromRGB(0,200,255)
+        end
+        questionFrame:Destroy()
+    end)
+end
+
+-- 打开 UI 时立即弹出卡密
+ShowInitialCardKey()
