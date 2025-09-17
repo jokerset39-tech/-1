@@ -1,14 +1,16 @@
--- Delta Executor 科技风 UI + 卡密 + 灰化按钮
+-- Delta Executor 科技风 UI (一键 loadstring 版本)
+
 local CoreGui = game:GetService("CoreGui")
 local UserInputService = game:GetService("UserInputService")
 
+-- 主界面
 local ScreenGui = Instance.new("ScreenGui")
 ScreenGui.Name = "TechGamesUIDelta"
 ScreenGui.Parent = CoreGui
 
 local MainFrame = Instance.new("Frame")
-MainFrame.Size = UDim2.new(0,600,0,400)
-MainFrame.Position = UDim2.new(0.5,-300,0.5,-200)
+MainFrame.Size = UDim2.new(0,450,0,300)
+MainFrame.Position = UDim2.new(0.5,-225,0.5,-150)
 MainFrame.AnchorPoint = Vector2.new(0.5,0.5)
 MainFrame.BackgroundColor3 = Color3.fromRGB(20,20,35)
 MainFrame.BackgroundTransparency = 0.4
@@ -27,7 +29,7 @@ local UIStroke = Instance.new("UIStroke")
 UIStroke.Parent = MainFrame
 UIStroke.Thickness = 2
 UIStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-spawn(function()
+task.spawn(function()
     while task.wait(0.05) do
         local pulse = (math.sin(tick()*2)+1)/2
         UIStroke.Color = Color3.fromHSV(0.55,1,0.6+0.4*pulse)
@@ -119,7 +121,7 @@ end)
 -- 左侧滚动栏
 local SidebarScroll = Instance.new("ScrollingFrame")
 SidebarScroll.Parent = MainFrame
-SidebarScroll.Size = UDim2.new(0,180,1,0)
+SidebarScroll.Size = UDim2.new(0,150,1,0)
 SidebarScroll.Position = UDim2.new(0,0,0,0)
 SidebarScroll.BackgroundColor3 = Color3.fromRGB(30,30,50)
 SidebarScroll.BackgroundTransparency = 0.2
@@ -139,40 +141,45 @@ end)
 -- 右侧内容区
 local ContentFrame = Instance.new("Frame")
 ContentFrame.Parent = MainFrame
-ContentFrame.Position = UDim2.new(0,180,0,0)
-ContentFrame.Size = UDim2.new(1,-180,1,0)
+ContentFrame.Position = UDim2.new(0,150,0,0)
+ContentFrame.Size = UDim2.new(1,-150,1,0)
 ContentFrame.BackgroundColor3 = Color3.fromRGB(15,15,20)
 ContentFrame.BackgroundTransparency = 0.3
 
 -- 存储所有按钮
 local AllSidebarButtons = {}
 
--- 左侧按钮创建函数
+-- 创建左侧按钮函数
 local function CreateSidebarButton(text,url)
     local btn = Instance.new("TextButton")
     btn.Parent = SidebarScroll
-    btn.Size = UDim2.new(1,-20,0,40)
+    btn.Size = UDim2.new(1,-20,0,35)
     btn.BackgroundColor3 = Color3.fromRGB(50,50,70)
     btn.BackgroundTransparency = 0.1
     btn.BorderSizePixel = 0
     btn.Text = text
     btn.Font = Enum.Font.SourceSansBold
-    btn.TextSize = 18
+    btn.TextSize = 16
     local corner = Instance.new("UICorner")
     corner.CornerRadius = UDim.new(0,6)
     corner.Parent = btn
 
-    -- 初始禁用状态
-    btn.Active = false
-    btn.AutoButtonColor = false
-    btn.TextColor3 = Color3.fromRGB(120,120,120)
+    btn.TextColor3 = Color3.fromRGB(0,200,255)
 
-    btn.MouseButton1Click:Connect(function()
-        if btn.Active and url then
-            loadstring(game:HttpGet(url,true))()
-        end
+    local hoverStroke = Instance.new("UIStroke")
+    hoverStroke.Thickness = 2
+    hoverStroke.Color = Color3.fromRGB(0,200,255)
+    hoverStroke.Transparency = 1
+    hoverStroke.Parent = btn
+
+    btn.MouseEnter:Connect(function()
+        hoverStroke.Transparency = 0
+    end)
+    btn.MouseLeave:Connect(function()
+        hoverStroke.Transparency = 1
     end)
 
+    btn.Url = url
     table.insert(AllSidebarButtons, btn)
 end
 
@@ -186,74 +193,38 @@ CreateSidebarButton("甩飞","https://protected-roblox-scripts.onrender.com/8ee8
 CreateSidebarButton("偷走脑红","https://api.luarmor.net/files/v3/loaders/4dfd8f97b48ec9c81706cb36a3f382d8.lua")
 CreateSidebarButton("等待更新",nil)
 
--- 卡密弹窗，UI 打开时立即显示
-local function ShowInitialCardKey()
-    local questionFrame = Instance.new("Frame")
-    questionFrame.Name="CardKeyFrame"
-    questionFrame.Size = UDim2.new(0,300,0,150)
-    questionFrame.Position = UDim2.new(0.5,-150,0.5,-75)
-    questionFrame.AnchorPoint = Vector2.new(0.5,0.5)
-    questionFrame.BackgroundColor3 = Color3.fromRGB(30,30,50)
-    questionFrame.BackgroundTransparency = 0.2
-    questionFrame.ZIndex = 999
-    questionFrame.Parent = ScreenGui
-    local qCorner = Instance.new("UICorner")
-    qCorner.CornerRadius=UDim.new(0,12)
-    qCorner.Parent = questionFrame
+-- 中间统一开启按钮
+local startBtn = Instance.new("TextButton")
+startBtn.Parent = ContentFrame
+startBtn.Size = UDim2.new(0,180,0,50)
+startBtn.Position = UDim2.new(0.5,-90,0.5,-25)
+startBtn.Text = "开启脚本"
+startBtn.Font = Enum.Font.SourceSansBold
+startBtn.TextSize = 22
+startBtn.BackgroundColor3 = Color3.fromRGB(0,200,255)
+startBtn.TextColor3 = Color3.fromRGB(20,20,20)
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0,12)
+corner.Parent = startBtn
+startBtn.Visible = false
 
-    local label = Instance.new("TextLabel")
-    label.Parent=questionFrame
-    label.Size=UDim2.new(1,-20,0,50)
-    label.Position=UDim2.new(0,10,0,10)
-    label.BackgroundTransparency=1
-    label.Text="主播有没有脚本群？"
-    label.TextColor3=Color3.fromRGB(0,200,255)
-    label.Font=Enum.Font.SourceSansBold
-    label.TextSize=22
-    label.ZIndex=1000
+-- 当前待执行脚本链接
+local currentScriptURL = nil
 
-    local btnYes = Instance.new("TextButton")
-    btnYes.Parent=questionFrame
-    btnYes.Size=UDim2.new(0,120,0,40)
-    btnYes.Position=UDim2.new(0,20,1,-50)
-    btnYes.BackgroundColor3=Color3.fromRGB(200,50,50)
-    btnYes.Text="有"
-    btnYes.TextColor3=Color3.fromRGB(255,255,255)
-    btnYes.Font=Enum.Font.SourceSansBold
-    btnYes.TextSize=20
-    btnYes.ZIndex=1000
-    local cornerYes=Instance.new("UICorner")
-    cornerYes.CornerRadius=UDim.new(0,8)
-    cornerYes.Parent=btnYes
-
-    local btnNo = Instance.new("TextButton")
-    btnNo.Parent=questionFrame
-    btnNo.Size=UDim2.new(0,120,0,40)
-    btnNo.Position=UDim2.new(1,-140,1,-50)
-    btnNo.BackgroundColor3=Color3.fromRGB(0,170,255)
-    btnNo.Text="没有"
-    btnNo.TextColor3=Color3.fromRGB(20,20,20)
-    btnNo.Font=Enum.Font.SourceSansBold
-    btnNo.TextSize=20
-    btnNo.ZIndex=1000
-    local cornerNo=Instance.new("UICorner")
-    cornerNo.CornerRadius=UDim.new(0,8)
-    cornerNo.Parent=btnNo
-
-    btnYes.MouseButton1Click:Connect(function()
-        label.Text="这都回答不上来吗，废物 😹"
-    end)
-
-    btnNo.MouseButton1Click:Connect(function()
-        -- 启用左侧按钮
-        for _, btn in pairs(AllSidebarButtons) do
-            btn.Active = true
-            btn.AutoButtonColor = true
-            btn.TextColor3 = Color3.fromRGB(0,200,255)
+-- 左侧按钮点击，显示开启按钮
+for _, btn in pairs(AllSidebarButtons) do
+    btn.MouseButton1Click:Connect(function()
+        if btn.Url then
+            currentScriptURL = btn.Url
+            startBtn.Visible = true
         end
-        questionFrame:Destroy()
     end)
 end
 
--- 打开 UI 时立即弹出卡密
-ShowInitialCardKey()
+-- 点击开启按钮，执行脚本
+startBtn.MouseButton1Click:Connect(function()
+    if currentScriptURL then
+        loadstring(game:HttpGet(currentScriptURL,true))()
+        startBtn.Visible = false
+    end
+end)
