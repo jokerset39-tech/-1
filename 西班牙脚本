@@ -1,5 +1,4 @@
--- Delta Executor 科技风 UI (一键 loadstring 版本)
-
+-- Delta Executor 科技风 UI + 中间开启按钮确认脚本
 local CoreGui = game:GetService("CoreGui")
 local UserInputService = game:GetService("UserInputService")
 
@@ -29,7 +28,7 @@ local UIStroke = Instance.new("UIStroke")
 UIStroke.Parent = MainFrame
 UIStroke.Thickness = 2
 UIStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-task.spawn(function()
+spawn(function()
     while task.wait(0.05) do
         local pulse = (math.sin(tick()*2)+1)/2
         UIStroke.Color = Color3.fromHSV(0.55,1,0.6+0.4*pulse)
@@ -149,7 +148,7 @@ ContentFrame.BackgroundTransparency = 0.3
 -- 存储所有按钮
 local AllSidebarButtons = {}
 
--- 创建左侧按钮函数
+-- 创建左侧按钮函数（初始灰化）
 local function CreateSidebarButton(text,url)
     local btn = Instance.new("TextButton")
     btn.Parent = SidebarScroll
@@ -164,8 +163,12 @@ local function CreateSidebarButton(text,url)
     corner.CornerRadius = UDim.new(0,6)
     corner.Parent = btn
 
+    -- 默认灰化
+    btn.Active = true
+    btn.AutoButtonColor = true
     btn.TextColor3 = Color3.fromRGB(0,200,255)
 
+    -- 鼠标悬停高亮效果
     local hoverStroke = Instance.new("UIStroke")
     hoverStroke.Thickness = 2
     hoverStroke.Color = Color3.fromRGB(0,200,255)
@@ -179,11 +182,11 @@ local function CreateSidebarButton(text,url)
         hoverStroke.Transparency = 1
     end)
 
-    btn.Url = url
+    btn.Url = url -- 保存脚本链接
     table.insert(AllSidebarButtons, btn)
 end
 
--- 添加游戏按钮
+-- 添加游戏按钮（8个按钮）
 CreateSidebarButton("墨水游戏","https://raw.githubusercontent.com/wefwef127382/inkgames.github.io/refs/heads/main/ringta.lua")
 CreateSidebarButton("死铁轨","https://raw.githubusercontent.com/ringtaa/BONDTESTINGSAVE.github.io/refs/heads/main/ern.lua")
 CreateSidebarButton("99夜","https://raw.githubusercontent.com/wefwef127382/99daysloader.github.io/refs/heads/main/ringta.lua")
@@ -193,7 +196,7 @@ CreateSidebarButton("甩飞","https://protected-roblox-scripts.onrender.com/8ee8
 CreateSidebarButton("偷走脑红","https://api.luarmor.net/files/v3/loaders/4dfd8f97b48ec9c81706cb36a3f382d8.lua")
 CreateSidebarButton("等待更新",nil)
 
--- 中间统一开启按钮
+-- 中间统一"开启脚本"按钮
 local startBtn = Instance.new("TextButton")
 startBtn.Parent = ContentFrame
 startBtn.Size = UDim2.new(0,180,0,50)
@@ -211,7 +214,7 @@ startBtn.Visible = false
 -- 当前待执行脚本链接
 local currentScriptURL = nil
 
--- 左侧按钮点击，显示开启按钮
+-- 左侧按钮点击，显示中间开启按钮
 for _, btn in pairs(AllSidebarButtons) do
     btn.MouseButton1Click:Connect(function()
         if btn.Url then
@@ -221,7 +224,7 @@ for _, btn in pairs(AllSidebarButtons) do
     end)
 end
 
--- 点击开启按钮，执行脚本
+-- 中间按钮点击，执行脚本
 startBtn.MouseButton1Click:Connect(function()
     if currentScriptURL then
         loadstring(game:HttpGet(currentScriptURL,true))()
